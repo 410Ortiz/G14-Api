@@ -1,0 +1,9 @@
+<section>
+  <h2>Produtos Cadastrados</h2>
+  <ul>
+    <li *ngFor="let product of products">
+      ID: {{ product.id }} - Nome: {{ product.name }} | Descrição: {{ product.description}} Preço: | {{ product.price | currency:'BRL' }} | Estoque: {{ product.stock }}
+    </li>
+  </ul>
+  <p *ngIf="products.length === 0">Nenhum produto cadastrado ainda.</p>
+</section>

@@ -1,0 +1,6 @@
+@G14_Api_HostAddress = http://localhost:5008
+
+GET {{G14_Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

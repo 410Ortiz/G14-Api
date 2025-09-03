@@ -1,0 +1,21 @@
+<style>
+  main {
+    font-family: sans-serif;
+    max-width: 800px;
+    margin: 2rem auto;
+  }
+</style>
+
+<main>
+  <header>
+    <h1>Landing Page de Produtos com Angular</h1>
+    <p>Bem-vindo ao nosso sistema de gestão. Use o formulário abaixo para cadastrar novos produtos.</p>
+  </header>
+
+  <app-produto-form (productAdd)="listaDeProdutos.loadProducts()"></app-produto-form>
+
+  <hr>
+
+  <app-produto-list #listaDeProdutos></app-produto-list>
+
+</main>
