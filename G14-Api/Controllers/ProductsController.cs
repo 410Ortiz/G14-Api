@@ -1,5 +1,5 @@
 ﻿using G14_Api.Models;
-using G14_Api.Repositories;
+using G14_Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,32 +9,36 @@ namespace G14_Api.Controllers
     [Route("api/[controller]")]
     public class ProductsController : ControllerBase
     {
-        private readonly IRepository<ProductModel> _repository;
+        private readonly IProductService _productService;
 
-        public ProductsController(IRepository<ProductModel> productRepository)
+        public ProductsController(IProductService productService)
         {
-            _repository = productRepository;
+            _productService = productService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var products = await _productService.GetAllProductsAsync();
+            return Ok(products);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var product = await _repository.GetByIdAsync(id);
-            if (product == null)
-                return NotFound();
+            var product = await _productService.GetProductByIdAsync(id);
 
-            return Ok(product);
+            return product == null ? NotFound() : Ok(product);
         }
+
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ProductModel product)
         {
            if(product == null)
                return BadRequest();
 
-           await _repository.AddAsync(product);
-           await _repository.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
+            var createdProduct = await _productService.CreateProductAsync(product);
+            return CreatedAtAction(nameof(GetById), new { id = createdProduct.Id }, createdProduct);
         }
 
         [HttpPut("{id}")]
@@ -43,34 +47,15 @@ namespace G14_Api.Controllers
             if (id != product.Id)
                 return BadRequest();
 
-            var existingProduct = await _repository.GetByIdAsync(id);
-
-            if (existingProduct == null)
-                return NotFound();
-
-            _repository.Update(product);
-
-            try
-            {
-                await _repository.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return Conflict("ouve um conflito de concorrencia");
-            }
-            return NoContent();
+            var sucess = await _productService.UpdateProductAsync(id, product);
+            return sucess ? NoContent() : NotFound();
         }
-            [HttpDelete("{id}")]
-            public async Task<IActionResult> Delete(int id)
-            {
-                var product = await _repository.GetByIdAsync(id);
-                if (product == null)
-                    return NotFound();
-
-                _repository.Delete(product);
-                await _repository.SaveChangesAsync();
-
-                return NoContent();
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var sucess = await _productService.DeleteProductAsync(id);
+            return sucess ? NoContent() : NotFound();
         }
+        
     }
 }
